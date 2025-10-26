@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-content">
+    <div class="container-fluid">
+
+        <!-- start page title -->
+        <div class="row">
+            <div class="col-12">
+                <div class="page-title-box d-sm-flex align-items-center justify-content-between bg-galaxy-transparent">
+                    <h4 class="mb-sm-0">Danh sách <span id="studentCount">{{ _exam_mng|length }}</span> kỳ thi</h4>
+
+                    <div class="page-title-right">
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="javascript: void(0);">Bảng</a></li>
+                            <li class="breadcrumb-item active">Danh sách kỳ thi</li>
+                        </ol>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- end page title -->
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">Thêm, sửa và xóa</h4>
+                    </div><!-- end card header -->
+
+                    <div class="card-body">
+                        <div class="listjs-table" id="customerList">
+                            <div class="row g-4 mb-3">
+                                <div class="col-sm-auto">
+                                    <div>
+                                        <button type="button" class="btn btn-success add-btn" data-bs-toggle="modal"
+                                            id="create-btn" data-bs-target="#showModal"><i
+                                                class="ri-add-line align-bottom me-1"></i> Thêm</button>
+                                    </div>
+                                </div>
+                                <div class="col-sm">
+                                    <div class="d-flex justify-content-sm-end">
+                                        <div class="search-box ms-2">
+                                            <input type="text" class="form-control search" placeholder="Tìm kiếm...">
+                                            <i class="ri-search-line search-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive table-card mt-3 mb-1">
+                                <table class="table align-middle table-nowrap" id="customerTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col" style="width: 50px;">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="checkAll"
+                                                        value="option">
+                                                </div>
+                                            </th>
+                                            <th class="sort" data-sort="customer_name">Kỳ thi</th>
+                                            <th class="sort" data-sort="date">Ngày bắt đầu</th>
+                                            <th class="sort" data-sort="action">Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="studentList" class="list form-check-all">
+                                        {% for exam in _exam_mng %}
+                                        <tr>
+                                            <th scope="row">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="chk_child"
+                                                        value="{{ exam.exam_id }}">
+                                                </div>
+                                            </th>
+                                            <td class="id" style="display:none;"><a href="javascript:void(0);"
+                                                    class="fw-medium link-primary">#{{ exam.exam_id }}</a></td>
+                                            <td class="exam_name">{{ exam.exam_name }}</td>
+                                            <td class="date">{{ exam.date_start }}</td>
+                                            <td>
+                                                <div class="d-flex gap-2">
+                                                    <div class="edit">
+                                                        <button class="btn btn-sm btn-success edit-item-btn"
+                                                            data-bs-toggle="modal" data-bs-target="#showModal"
+                                                            data-id="{{ exam.exam_id }}"
+                                                            data-name="{{ exam.exam_name }}"
+                                                            data-day="{{ exam.date_start }}">
+                                                            Sửa
+                                                        </button>
+                                                    </div>
+                                                    <div class="remove">
+                                                        <button class="btn btn-sm btn-danger remove-item-btn"
+                                                            data-bs-toggle="modal" data-bs-target="#deleteRecordModal"
+                                                            data-id="{{ exam.exam_id }}">
+                                                            Xóa
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                                <div class="noresult" style="display: none">
+                                    <div class="text-center">
+                                        <lord-icon src="https://cdn.lordicon.com/msoeawqm.json" trigger="loop"
+                                            colors="primary:#121331,secondary:#08a88a"
+                                            style="width:75px;height:75px"></lord-icon>
+                                        <h5 class="mt-2">Không tìm thấy kết quả</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <div class="pagination-wrap hstack gap-2">
+                                    <a class="page-item pagination-prev disabled" href="javascript:void(0);">
+                                        Trước
+                                    </a>
+                                    <ul class="pagination listjs-pagination mb-0"></ul>
+                                    <a class="page-item pagination-next" href="javascript:void(0);">
+                                        Tiếp theo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- end card -->
+                </div>
+                <!-- end col -->
+            </div>
+            <!-- end col -->
+        </div>
+        <!-- end row -->
+        <div class="modal fade" id="showModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-light p-3">
+                        <h5 class="modal-title" id="exampleModalLabel"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                            id="close-modal"></button>
+                    </div>
+                    <form class="tablelist-form" autocomplete="off" id="examForm"
+                        action="{{ url_for('view.add_exam') }}" method="post">
+                        <div class="modal-body">
+                            <div class="mb-3" id="modal-id" style="display: none;">
+                                <label for="exam_id" class="form-label">ID</label>
+                                <input type="text" id="exam_id" class="form-control" placeholder="ID" readonly />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="customername-field" class="form-label">Kỳ thi</label>
+                                <input name="exam_name" type="text" id="customername-field" class="form-control"
+                                    placeholder="Nhập tên kỳ thi" value="Kết thúc học phần" required />
+                                <div class="invalid-feedback">Kết thúc học phần</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="start-date" class="form-label">Ngày bắt đầu</label>
+                                <input name="date_start" type="date" id="start-date" class="form-control" required />
+                                <div class="invalid-feedback">Vui lòng chọn ngày bắt đầu.</div>
+                            </div>
+
+                        </div>
+                        <div class="modal-footer">
+                            <div class="hstack gap-2 justify-content-end">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                                <button type="submit" class="btn btn-success" id="add-btn">Thêm kỳ thi</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let today = new Date().toISOString().split('T')[0];
+        document.getElementById("start-date").value = today;
+    });
+</script>
+{% endblock %}

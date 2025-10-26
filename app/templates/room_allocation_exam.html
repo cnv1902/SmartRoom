@@ -1,0 +1,998 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Add SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="page-content">
+    <div class="container-fluid">
+        <!-- start page title -->
+        <div class="row">
+            <div class="col-12">
+                <div class="page-title-box d-sm-flex align-items-center justify-content-between bg-galaxy-transparent">
+                    <h4 class="mb-sm-0">Phân công phòng thi > {% if exam %} {{exam.exam_name}} {% else%} Không có kỳ thi
+                        {%endif%}</h4>
+                    <div class="page-title-right">
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="javascript: void(0);">Quản lý</a></li>
+                            <li class="breadcrumb-item active">Phân công phòng thi</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">Phân công phòng thi</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            {% for floor, rooms in rooms_by_floor.items() %}
+                            <div class="col-12">
+                                <div class="floor-container">
+                                    <div class="all-button-container">
+                                        <button type="button" class="btn toggle-all">Tất cả</button>
+                                    </div>
+                                    <div class="room-buttons-container">
+                                    {% for room in rooms %}
+                                        <button type="button" class="btn toggle-btn" value="{{room.room_id}}">{{room.room_name}}</button>
+                                    {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            <!-- Nút xác nhận -->
+                            <div class="row mt-4">
+                                <div class="col-12 text-center">
+                                    <button type="button" class="btn btn-primary btn-lg" id="confirmBtn">Xác nhận</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            </div>
+        </div>
+        <!-- Form hiển thị kết quả -->
+        <div class="row mt-4" id="resultForm" style="display: none;">
+            <div class="col-lg-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header text-white">
+                        <h4 class="card-title mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>Kết quả phân công phòng thi
+                        </h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Tab ngày thi -->
+                        <ul class="nav nav-tabs nav-tabs-custom nav-justified bg-light" role="tablist" id="dateTabs">
+                            <!-- Tabs ngày sẽ được thêm động -->
+                        </ul>
+
+                        <div class="tab-content p-4" id="dateTabContent">
+                            <!-- Nội dung tab ngày sẽ được thêm động -->
+                        </div>
+                        <!-- Nút xác nhận phân công -->
+                        <div class="row mb-4" id="confirmAllocationBtn" style="display: none;">
+                            <div class="col-12 text-center">
+                                <button type="button" class="btn btn-success btn-lg" id="saveAllocationBtn">Xác nhận phân công</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .dropzone {
+        position: relative;
+        min-height: 200px;
+        border: 2px dashed #dee2e6;
+        border-radius: 0.5rem;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.border-primary {
+        border-color: #556ee6;
+        background-color: rgba(85, 110, 230, 0.05);
+    }
+
+    .dz-message {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100%;
+    }
+
+    .file-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        margin-bottom: 10px;
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .file-item:hover {
+        background-color: #e9ecef;
+    }
+
+    .file-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #e3f2fd;
+        border-radius: 0.5rem;
+        margin-right: 10px;
+    }
+
+    .file-info {
+        flex-grow: 1;
+    }
+
+    .file-name {
+        font-weight: 500;
+        margin-bottom: 2px;
+    }
+
+    .file-size {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+
+    .delete-btn {
+        padding: 5px 10px;
+        border-radius: 0.25rem;
+        transition: all 0.3s ease;
+    }
+
+    .delete-btn:hover {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .nav-tabs-custom {
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .nav-tabs-custom .nav-link {
+        border: none;
+        color: #6c757d;
+        padding: 1rem 1.5rem;
+        font-weight: 500;
+        position: relative;
+    }
+
+    .nav-tabs-custom .nav-link.active {
+        color: #556ee6;
+    }
+
+    .nav-tabs-custom .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: #556ee6;
+    }
+
+    .toggle-btn {
+        flex: 1;
+        min-width: calc(12.5% - 10px);
+        max-width: calc(12.5% - 10px);
+        height: 45px;
+        margin: 0;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: all 0.3s ease;
+        border-radius: 6px;
+        border: 1px solid #dee2e6;
+        background-color: white;
+        color: #495057;
+    }
+
+    .toggle-btn:hover {
+        background-color: #e9ecef;
+        border-color: #ced4da;
+        transform: translateY(-1px);
+    }
+
+    .toggle-btn.active {
+        background-color: #405189;
+        border-color: #405189;
+        color: white;
+        box-shadow: 0 2px 4px rgba(85, 110, 230, 0.2);
+    }
+
+    .toggle-btn::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.3s ease, height 0.3s ease;
+    }
+
+    .toggle-btn:active::after {
+        width: 200px;
+        height: 200px;
+    }
+
+    .gap-2 {
+        gap: 0.5rem;
+    }
+
+    .table-responsive {
+        margin-top: 1rem;
+    }
+
+    .table th {
+        background-color: #f8f9fa;
+    }
+
+    .nav-tabs .nav-link.active {
+        font-weight: bold;
+    }
+
+    .tab-pane {
+        padding: 1rem 0;
+    }
+
+    .nav-tabs .nav-link {
+        color: #6c757d;
+        border: none;
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+        position: relative;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: #556ee6;
+        font-weight: bold;
+    }
+
+    .nav-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: #556ee6;
+    }
+
+    .nav-tabs-custom {
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .nav-tabs-custom .nav-link {
+        padding: 1rem 1.5rem;
+    }
+
+    .tab-content {
+        padding: 1rem 0;
+    }
+
+    .alert-info {
+        background-color: #e3f2fd;
+        border-color: #90caf9;
+        color: #0d47a1;
+    }
+
+    .table th {
+        background-color: #f8f9fa;
+    }
+
+    .list-unstyled li {
+        padding: 0.25rem 0;
+    }
+
+    .room-badge {
+        background-color: #e3f2fd;
+        color: #0d47a1;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        margin-right: 0.5rem;
+    }
+
+    .date-header {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .shift-header {
+        background-color: #e3f2fd;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .room-header {
+        background-color: #f3e5f5;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Style cho container của mỗi tầng */
+    .floor-container {
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Style cho tiêu đề tầng */
+    .floor-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    /* Style cho container nút All */
+    .all-button-container {
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .toggle-all {
+        min-width: 200px;
+        height: 45px;
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+        transition: all 0.3s ease;
+        border-radius: 6px;
+        border: 1px solid #dee2e6;
+        background-color: white;
+        color: #495057;
+    }
+
+    .toggle-all:hover {
+        background-color: #e9ecef;
+        border-color: #ced4da;
+        transform: translateY(-1px);
+    }
+
+    .toggle-all.active {
+        background-color: #405189;
+        border-color: #405189;
+        color: white;
+        box-shadow: 0 2px 4px rgba(85, 110, 230, 0.2);
+    }
+
+    /* Style cho container các nút phòng */
+    .room-buttons-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-start;
+    }
+
+    /* Responsive cho màn hình nhỏ */
+    @media (max-width: 1200px) {
+        .toggle-btn {
+            min-width: calc(25% - 10px);
+            max-width: calc(25% - 10px);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .toggle-btn {
+            min-width: calc(33.33% - 10px);
+            max-width: calc(33.33% - 10px);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .toggle-btn {
+            min-width: calc(50% - 10px);
+            max-width: calc(50% - 10px);
+        }
+    }
+
+    /* Style cho form kết quả phân công phòng thi */
+    #resultForm .card {
+        border: none;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    #resultForm .card-header {
+        background: #405189;
+        padding: 1.5rem;
+        border-bottom: none;
+    }
+
+    #resultForm .card-header h4 {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    #resultForm .card-header h4 i {
+        font-size: 1.5rem;
+        margin-right: 10px;
+    }
+
+    /* Style cho tabs ngày thi */
+    #dateTabs {
+        background: #f8f9fa;
+        padding: 0.5rem 0.5rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    #dateTabs .nav-link {
+        color: #6c757d;
+        border: none;
+        padding: 1rem 1.5rem;
+        font-weight: 500;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    #dateTabs .nav-link:hover {
+        color: #2c3e50;
+    }
+
+    #dateTabs .nav-link.active {
+        color: #2c3e50;
+        background: transparent;
+        font-weight: 600;
+    }
+
+    #dateTabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(45deg, #2c3e50, #3498db);
+        border-radius: 3px;
+    }
+
+    /* Style cho tabs ca thi */
+    .shift-tabs {
+        background: #fff;
+        padding: 0.5rem 0.5rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .shift-tabs .nav-link {
+        color: #6c757d;
+        border: none;
+        padding: 0.75rem 1.25rem;
+        font-weight: 500;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .shift-tabs .nav-link:hover {
+        color: #2c3e50;
+    }
+
+    .shift-tabs .nav-link.active {
+        color: #2c3e50;
+        background: transparent;
+        font-weight: 600;
+    }
+
+    .shift-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(45deg, #3498db, #2ecc71);
+        border-radius: 2px;
+    }
+
+    /* Style cho tabs phòng thi */
+    .room-tabs {
+        background: #fff;
+        padding: 0.5rem 0.5rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .room-tabs .nav-link {
+        color: #6c757d;
+        border: none;
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .room-tabs .nav-link:hover {
+        color: #2c3e50;
+    }
+
+    .room-tabs .nav-link.active {
+        color: #2c3e50;
+        background: transparent;
+        font-weight: 600;
+    }
+
+    .room-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(45deg, #2ecc71, #f1c40f);
+        border-radius: 2px;
+    }
+
+    /* Style cho nội dung tab */
+    .tab-content {
+        padding: 1.5rem;
+        background: #fff;
+    }
+
+    /* Style cho bảng sinh viên */
+    .table {
+        margin-bottom: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .table thead th {
+        background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+        color: #2c3e50;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+        padding: 1rem;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    /* Style cho container của mỗi ngày */
+    .date-container {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        margin-bottom: 1.5rem;
+    }
+
+    /* Style cho container của mỗi ca */
+    .shift-container {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        margin-bottom: 1rem;
+    }
+
+    /* Style cho container của mỗi phòng */
+    .room-container {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        margin-bottom: 1rem;
+    }
+
+    /* Style cho nút xác nhận phân công */
+    #saveAllocationBtn {
+        background: linear-gradient(45deg, #405189, #405189);
+        border: none;
+        padding: 0.75rem 2rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    #saveAllocationBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(46, 204, 113, 0.2);
+    }
+
+    #saveAllocationBtn:active {
+        transform: translateY(0);
+    }
+
+    /* Style cho loading spinner */
+    .spinner-border {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-right: 0.5rem;
+    }
+</style>
+
+<script>
+    let isProcessing = false;
+    let scheduleByDate = {}; // Biến toàn cục để lưu dữ liệu lịch thi
+
+    function handleApiError(error) {
+        console.error('Lỗi khi gọi API:', error);
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                title: 'Lỗi!',
+                text: 'Có lỗi xảy ra khi gọi API. Vui lòng thử lại sau.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        } else {
+            alert('Có lỗi xảy ra khi gọi API. Vui lòng thử lại sau.');
+        }
+    }
+
+    // Hàm tạo bảng sinh viên
+    function createStudentTable(students) {
+        return `
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã SV</th>
+                        <th>Họ tên</th>
+                        <th>Môn thi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${students.map((student, index) => `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${student.code}</td>
+                            <td>${student.name}</td>
+                            <td>${student.course}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    // Hàm cập nhật giao diện
+    function updateExamAllocationUI(data) {
+        const resultForm = document.getElementById("resultForm");
+        const confirmAllocationBtn = document.getElementById("confirmAllocationBtn");
+                const dateTabs = document.getElementById("dateTabs");
+                const dateTabContent = document.getElementById("dateTabContent");
+        
+        // Hiển thị form kết quả
+        resultForm.style.display = "block";
+        confirmAllocationBtn.style.display = "block";
+                
+                // Xóa nội dung cũ
+                dateTabs.innerHTML = "";
+                dateTabContent.innerHTML = "";
+                
+                // Nhóm dữ liệu theo ngày thi
+        scheduleByDate = {};
+        data.forEach(dateData => {
+                    if (!scheduleByDate[dateData.date]) {
+                        scheduleByDate[dateData.date] = [];
+                    }
+                    dateData.shifts.forEach(shift => {
+                        scheduleByDate[dateData.date].push(shift);
+                    });
+                });
+                
+                // Tạo tabs cho từng ngày thi
+                Object.keys(scheduleByDate).forEach((date, dateIndex) => {
+            // Tab header ngày thi
+                    const dateTab = document.createElement("li");
+                    dateTab.className = "nav-item";
+                    dateTab.innerHTML = `
+                <a class="nav-link ${dateIndex === 0 ? 'active' : ''}" 
+                   data-bs-toggle="tab" 
+                   href="#date-${dateIndex}" 
+                   role="tab">
+                   Ngày ${date}
+                        </a>
+                    `;
+                    dateTabs.appendChild(dateTab);
+                    
+            // Nội dung tab ngày thi
+                    const dateTabPane = document.createElement("div");
+            dateTabPane.className = `tab-pane fade ${dateIndex === 0 ? 'show active' : ''}`;
+            dateTabPane.id = `date-${dateIndex}`;
+            dateTabPane.setAttribute("role", "tabpanel");
+            
+            // Tabs ca thi
+                    const shiftTabs = document.createElement("ul");
+            shiftTabs.className = "nav nav-tabs shift-tabs nav-justified mt-3";
+                    
+            const shiftContent = document.createElement("div");
+            shiftContent.className = "tab-content p-3";
+            
+            // Tạo tabs cho từng ca thi
+            scheduleByDate[date].forEach((shift, shiftIndex) => {
+                // Tab header ca thi
+                                const shiftTab = document.createElement("li");
+                                shiftTab.className = "nav-item";
+                                shiftTab.innerHTML = `
+                    <a class="nav-link ${shiftIndex === 0 ? 'active' : ''}" 
+                       data-bs-toggle="tab" 
+                       href="#shift-${dateIndex}-${shiftIndex}" 
+                       role="tab">
+                       Ca ${shift.shift_name} (${shift.start_time})
+                                    </a>
+                                `;
+                                shiftTabs.appendChild(shiftTab);
+                                
+                // Nội dung ca thi
+                                const shiftPane = document.createElement("div");
+                shiftPane.className = `tab-pane fade ${shiftIndex === 0 ? 'show active' : ''}`;
+                shiftPane.id = `shift-${dateIndex}-${shiftIndex}`;
+                shiftPane.setAttribute("role", "tabpanel");
+                
+                // Tabs phòng thi
+                                        const roomTabs = document.createElement("ul");
+                roomTabs.className = "nav nav-tabs room-tabs nav-justified mt-3";
+                                        
+                                        const roomContent = document.createElement("div");
+                roomContent.className = "tab-content p-3";
+                
+                // Lấy danh sách phòng từ dữ liệu
+                const rooms = new Set();
+                shift.courses.forEach(course => {
+                    course.students.forEach(student => {
+                        rooms.add(student.room);
+                    });
+                });
+                
+                // Tạo tabs cho từng phòng
+                Array.from(rooms).forEach((roomName, roomIndex) => {
+                    // Tab header phòng thi
+                                            const roomTab = document.createElement("li");
+                                            roomTab.className = "nav-item";
+                                            roomTab.innerHTML = `
+                        <a class="nav-link ${roomIndex === 0 ? 'active' : ''}" 
+                           data-bs-toggle="tab" 
+                           href="#room-${dateIndex}-${shiftIndex}-${roomIndex}" 
+                           role="tab">
+                           Phòng ${roomName}
+                                                </a>
+                                            `;
+                                            roomTabs.appendChild(roomTab);
+                                            
+                    // Nội dung phòng thi
+                                            const roomPane = document.createElement("div");
+                    roomPane.className = `tab-pane fade ${roomIndex === 0 ? 'show active' : ''}`;
+                    roomPane.id = `room-${dateIndex}-${shiftIndex}-${roomIndex}`;
+                    roomPane.setAttribute("role", "tabpanel");
+                    
+                    // Lọc sinh viên trong phòng này
+                                            const studentsInRoom = [];
+                    shift.courses.forEach(course => {
+                                                        course.students.forEach(student => {
+                            if (student.room === roomName) {
+                                                                studentsInRoom.push({
+                                                                    code: student.code,
+                                    name: student.name,
+                                                                    course: course.name
+                                                                });
+                                                            }
+                                                        });
+                    });
+                    
+                    // Tạo bảng sinh viên
+                    roomPane.innerHTML = `
+                        <div class="table-responsive">
+                            ${createStudentTable(studentsInRoom)}
+                        </div>
+                    `;
+                                            roomContent.appendChild(roomPane);
+                                        });
+                                        
+                                        shiftPane.appendChild(roomTabs);
+                                        shiftPane.appendChild(roomContent);
+                                        shiftContent.appendChild(shiftPane);
+                            });
+                            
+                            dateTabPane.appendChild(shiftTabs);
+                            dateTabPane.appendChild(shiftContent);
+                            dateTabContent.appendChild(dateTabPane);
+                        });
+        
+        // Khởi tạo lại các tab của Bootstrap
+        const tabTriggers = [].slice.call(document.querySelectorAll('[data-bs-toggle="tab"]'));
+        tabTriggers.forEach(tabTriggerEl => {
+            new bootstrap.Tab(tabTriggerEl);
+        });
+    }
+
+    // Xử lý khi nhấn nút xác nhận
+    document.getElementById('confirmBtn').addEventListener('click', function() {
+        if (isProcessing) return;
+        
+        isProcessing = true;
+        const btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang xử lý...';
+
+        // Lấy danh sách phòng được chọn
+        const selectedRooms = Array.from(document.querySelectorAll('.toggle-btn.active:not(.toggle-all)'))
+            .map(btn => parseInt(btn.value));
+
+        fetch('/allocation', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ selected_rooms: selectedRooms })
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                updateExamAllocationUI(data.data);
+            } else {
+                throw new Error(data.message || 'Có lỗi xảy ra khi phân công phòng thi');
+            }
+        })
+        .catch(error => {
+            handleApiError(error);
+        })
+        .finally(() => {
+            isProcessing = false;
+            btn.disabled = false;
+            btn.innerHTML = 'Xác nhận';
+        });
+    });
+
+    // Xử lý sự kiện khi nhấn nút xác nhận phân công
+    document.getElementById("saveAllocationBtn").addEventListener("click", function() {
+        if (isProcessing) return;
+        
+        isProcessing = true;
+        const btn = this;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang lưu...';
+
+        // Thu thập dữ liệu từ giao diện
+        const allocationData = [];
+        Object.keys(scheduleByDate).forEach(date => {
+            const dateData = {
+                date: date,
+                shifts: []
+            };
+            
+            scheduleByDate[date].forEach(shift => {
+                const shiftData = {
+                    shift: shift.shift,
+                    courses: []
+                };
+                
+                shift.courses.forEach(course => {
+                    const courseData = {
+                        course_id: course.course_id,
+                        students: course.students.map(student => ({
+                            code: student.code,
+                            room: student.room
+                        }))
+                    };
+                    shiftData.courses.push(courseData);
+                });
+                
+                dateData.shifts.push(shiftData);
+            });
+            
+            allocationData.push(dateData);
+        });
+
+        console.log('Sending allocation data:', allocationData);  // Log final data
+
+        // Gửi dữ liệu lên server
+        fetch('/save_allocation', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ allocation: allocationData })
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                Swal.fire({
+                    title: 'Thành công!',
+                    text: data.message || 'Lưu lịch thi thành công',
+                    icon: 'success',
+                    confirmButtonText: 'OK'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.reload();
+                    }
+                });
+            } else {
+                throw new Error(data.message || 'Có lỗi xảy ra khi lưu lịch thi');
+            }
+        })
+        .catch(error => {
+            Swal.fire({
+                title: 'Lỗi!',
+                text: error.message,
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        })
+        .finally(() => {
+            isProcessing = false;
+            btn.disabled = false;
+            btn.innerHTML = 'Xác nhận phân công';
+        });
+    });
+
+    // Xử lý toggle phòng
+    document.addEventListener('DOMContentLoaded', function() {
+        // Xử lý toggle tất cả phòng
+        document.querySelectorAll('.toggle-all').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const floorContainer = this.closest('.floor-container');
+                const roomBtns = floorContainer.querySelectorAll('.toggle-btn');
+                const isActive = this.classList.contains('active');
+                
+                roomBtns.forEach(btn => {
+                    btn.classList.toggle('active', !isActive);
+                });
+                
+                this.classList.toggle('active');
+            });
+        });
+
+        // Xử lý toggle từng phòng
+        document.querySelectorAll('.toggle-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const floorContainer = this.closest('.floor-container');
+                const toggleAllBtn = floorContainer.querySelector('.toggle-all');
+                const allActive = Array.from(floorContainer.querySelectorAll('.toggle-btn'))
+                    .every(btn => btn.classList.contains('active'));
+                
+                toggleAllBtn.classList.toggle('active', allActive);
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-content">
+    <div class="container-fluid">
+        <!-- start page title -->
+        <div class="row">
+            <div class="col-12">
+                <div class="page-title-box d-sm-flex align-items-center justify-content-between bg-galaxy-transparent">
+                    <h4 class="mb-sm-0">Xác thực khuôn mặt</h4>
+                    <div class="page-title-right">
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="javascript: void(0);">Xác thực</a></li>
+                            <li class="breadcrumb-item active">Xác thực khuôn mặt</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end page title -->
+
+        <div class="row">
+            <!-- Left Column - Authentication Camera -->
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">Xác thực</h4>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-3">
+                            <label for="authCameraSelect" class="form-label">Chọn nguồn camera</label>
+                            <select class="form-select" id="authCameraSelect">
+                                <option value="">Đang tải...</option>
+                            </select>
+                        </div>
+                        <div class="video-container mb-3 flex-grow-1">
+                            <img id="authVideo" width="100%" class="video-feed" alt="Video Feed"></img>
+                        </div>
+                        <div class="text-center">
+                            <button type="button" class="btn btn-danger" id="stopAuthCamera">
+                                <i class="ri-camera-off-line"></i> Tắt Camera
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Monitoring Camera -->
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">Theo dõi</h4>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-3">
+                            <label for="monitorCameraSelect" class="form-label">Chọn nguồn camera</label>
+                            <select class="form-select" id="monitorCameraSelect">
+                                <option value="">Đang tải...</option>
+                            </select>
+                        </div>
+                        <div class="video-container mb-3 flex-grow-1">
+                            <img id="monitorVideo" width="100%" class="video-feed" alt="Video Feed">
+                        </div>
+                        <div class="text-center">
+                            <button type="button" class="btn btn-danger" id="stopMonitorCamera">
+                                <i class="ri-camera-off-line"></i> Tắt Camera
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Information Form -->
+            <div class="col-lg-12 mt-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">Thông tin sinh viên</h4>
+                    </div>
+                    <div class="card-body">
+                        <form class="tablelist-form" autocomplete="off">
+                            <div class="mb-3" id="modal-id">
+                                <img id="image-field" style="display: none; width: 20%; height: auto;"
+                                    class="img-fluid rounded" alt="Preview">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="customername-field" class="form-label">Họ và tên</label>
+                                <input type="text" id="customername-field" class="form-control" readonly />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="text" class="form-label">Mã sinh viên</label>
+                                <input type="text" id="text" class="form-control" readonly />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="identifier-field" class="form-label">Mã sinh viên</label>
+                                <input type="text" id="identifier-field" class="form-control" readonly />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="class-field" class="form-label">Lớp hành chính</label>
+                                <input type="text" id="class-field" class="form-control" readonly />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="gender-field" class="form-label">Giới tính</label>
+                                <input type="text" id="gender-field" class="form-control" readonly />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email-field" class="form-label">Email</label>
+                                <input type="email" id="email-field" class="form-control" readonly />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone-field" class="form-label">Số điện thoại</label>
+                                <input type="text" id="phone-field" class="form-control" readonly />
+                            </div>
+
+                            <div class="text-center">
+                                <button type="button" class="btn btn-danger" onclick="showDeleteModal()">
+                                    <i class="ri-delete-bin-line"></i> Delete Record
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-12">
+                <div id="authMessage" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade zoomIn" id="deleteRecordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                    id="btn-close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mt-2 text-center">
+                    <lord-icon src="https://cdn.lordicon.com/gsqxdxog.json" trigger="loop"
+                        colors="primary:#f7b84b,secondary:#f06548" style="width:100px;height:100px"></lord-icon>
+                    <div class="mt-4 pt-2 fs-15 mx-4 mx-sm-5">
+                        <h4>Bạn có chắc ?</h4>
+                        <p class="text-muted mx-4 mb-0">Bạn có chắc là bạn muốn xóa thông tin sinh viên này không ?</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 justify-content-center mt-4 mb-2">
+                    <button type="button" class="btn w-sm btn-light" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn w-sm btn-danger" id="delete-record">Xóa!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .video-container {
+        position: relative;
+        width: 100%;
+        height: 400px;
+        margin: 0 auto;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        background: #000;
+    }
+
+    #authVideo,
+    #monitorVideo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .video-feed {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .card {
+        height: 100%;
+    }
+
+    .card-body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tablelist-form {
+        flex-grow: 1;
+    }
+
+    .alert {
+        margin-bottom: 0;
+    }
+
+    .highlight {
+        animation: highlight 1s ease-in-out;
+    }
+
+    @keyframes highlight {
+        0% {
+            background-color: #fff;
+        }
+
+        50% {
+            background-color: #e3f2fd;
+        }
+
+        100% {
+            background-color: #fff;
+        }
+    }
+</style>
+
+<script>
+    let authStream = null;
+    let monitorStream = null;
+    let isProcessing = false;
+    let lastDetectedId = null;
+    const authVideo = document.getElementById('authVideo');
+    const monitorVideo = document.getElementById('monitorVideo');
+    const stopAuthButton = document.getElementById('stopAuthCamera');
+    const stopMonitorButton = document.getElementById('stopMonitorCamera');
+    const authCameraSelect = document.getElementById('authCameraSelect');
+    const monitorCameraSelect = document.getElementById('monitorCameraSelect');
+
+    async function loadCameraList() {
+        try {
+            console.log('Loading camera list...');
+            const response = await fetch('/get_cameras');
+            if (!response.ok) {
+                throw new Error('Không thể tải danh sách camera');
+            }
+            const cameraList = await response.json();
+            console.log('Camera list received:', cameraList);
+
+            // Cập nhật danh sách vào dropdown
+            authCameraSelect.innerHTML = '<option value="">Chọn camera</option>';
+            monitorCameraSelect.innerHTML = '<option value="">Chọn camera</option>';
+
+            if (cameraList.length === 0) {
+                const noCameraOption = document.createElement('option');
+                noCameraOption.textContent = 'Không có camera';
+                noCameraOption.disabled = true;
+                authCameraSelect.appendChild(noCameraOption);
+                monitorCameraSelect.appendChild(noCameraOption);
+            } else {
+                cameraList.forEach(cameraIndex => {
+                    // Tạo option cho authCameraSelect
+                    const option1 = document.createElement('option');
+                    option1.value = cameraIndex;
+                    option1.textContent = `Camera ${cameraIndex}`;
+                    authCameraSelect.appendChild(option1);
+
+                    // Tạo option cho monitorCameraSelect
+                    const option2 = document.createElement('option');
+                    option2.value = cameraIndex;
+                    option2.textContent = `Camera ${cameraIndex}`;
+                    monitorCameraSelect.appendChild(option2);
+                });
+
+            }
+        } catch (error) {
+            console.error('Lỗi khi tải danh sách camera:', error);
+            Swal.fire({
+                title: 'Lỗi!',
+                text: 'Không thể tải danh sách camera.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+        }
+    }
+
+    function updateStudentInfo(data) {
+        Object.keys(data).forEach(key => {
+            const element = document.getElementById(key);
+            if (element) {
+                if (element.tagName === "INPUT" || element.tagName === "TEXTAREA") {
+                    element.value = data[key] || "";
+                } else if (element.tagName === "IMG") {
+                    if (data[key]) {
+                        element.style.display = "none"; // Ẩn ảnh trước khi tải
+                        element.src = data[key];
+                        element.onload = function () {
+                            element.style.display = "block"; // Hiện ảnh khi tải xong
+                        };
+                    } else {
+                        element.style.display = "none"; // Ẩn ảnh nếu không có dữ liệu
+                    }
+                }
+            }
+        });
+    }
+
+    // Kết nối với SSE stream
+    const eventSource = new EventSource('/student_info_stream');
+    eventSource.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        if (Object.keys(data).length > 0) {
+            // Update student information form with the recognized data
+            updateStudentInfo({
+                'image-field': data.image_path,
+                'id-field': data.student_id,
+                'customername-field': data.full_name,
+                'text': data.student_code,
+                'identifier-field': data.student_identifier,
+                'class-field': data.class_name,
+                'gender-field': data.gender,
+                'email-field': data.email,
+                'phone-field': data.phone
+            });
+        }
+    };
+
+    eventSource.onerror = function(error) {
+        console.error('EventSource failed:', error);
+        eventSource.close();
+    };
+
+    // Đóng kết nối SSE khi trang bị đóng
+    window.onbeforeunload = function() {
+        eventSource.close();
+    };
+
+    async function startAuthCamera(deviceId) {
+        try {
+            const response = await fetch('/start_auth_camera', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ deviceId: deviceId })
+            });
+
+            if (!response.ok) {
+                throw new Error('Không thể kết nối camera theo dõi');
+            }
+
+            const data = await response.json();
+            if (data.success) {
+                authVideo.src = '/auth_video_feed?' + new Date().getTime();
+                authStream = authVideo.src;
+                stopAuthButton.style.display = 'block';
+                return true;
+            } else {
+                throw new Error(data.message || 'Lỗi kết nối');
+            }
+        } catch (err) {
+            console.error('Lỗi khi khởi tạo camera theo dõi:', err);
+            Swal.fire({
+                title: 'Lỗi!',
+                text: 'Không thể truy cập camera theo dõi. Vui lòng kiểm tra lại quyền truy cập.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+    }
+
+    async function startMonitorCamera(deviceId) {
+        try {
+            const response = await fetch('/start_monitor_camera', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ deviceId: deviceId })
+            });
+
+            if (!response.ok) {
+                throw new Error('Không thể kết nối camera theo dõi');
+            }
+
+            const data = await response.json();
+            if (data.success) {
+                monitorVideo.src = '/monitor_video_feed?' + new Date().getTime();
+                monitorStream = monitorVideo.src;
+                stopMonitorButton.style.display = 'block';
+                return true;
+            } else {
+                throw new Error(data.message || 'Lỗi kết nối');
+            }
+        } catch (err) {
+            console.error('Lỗi khi khởi tạo camera theo dõi:', err);
+            Swal.fire({
+                title: 'Lỗi!',
+                text: 'Không thể truy cập camera theo dõi. Vui lòng kiểm tra lại quyền truy cập.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            return false;
+        }
+    }
+
+    stopAuthButton.addEventListener('click', async function () {
+        await fetch('/stop_auth_camera', { method: 'POST' });
+        authVideo.src = '';  // Dừng video feed
+        authStream = null;
+        stopAuthButton.style.display = 'none';
+    });
+
+    stopMonitorButton.addEventListener('click', async function () {
+        await fetch('/stop_monitor_camera', { method: 'POST' });
+        monitorVideo.src = '';  // Dừng video feed
+        monitorStream = null;
+        stopMonitorButton.style.display = 'none';
+    });
+
+    authCameraSelect.addEventListener('change', async () => {
+        console.log('Auth camera selection changed:', authCameraSelect.value); // Debug log
+        stopAuthButton.style.display = 'none';
+        if (authCameraSelect.value) {
+            await startAuthCamera(authCameraSelect.value);
+        }
+    });
+
+    monitorCameraSelect.addEventListener('change', async () => {
+        stopMonitorButton.style.display = 'none';
+        if (monitorCameraSelect.value) {
+            await startMonitorCamera(monitorCameraSelect.value);
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log('Page loaded, loading camera list...'); // Debug log
+        loadCameraList();
+    });
+
+    function showDeleteModal() {
+        Swal.fire({
+            title: 'Xóa thông tin?',
+            text: 'Bạn có chắc chắn muốn xóa thông tin sinh viên này?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Xóa',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Xử lý xóa thông tin ở đây
+                Swal.fire('Đã xóa!', 'Thông tin sinh viên đã được xóa.', 'success');
+                clearStudentInfo();
+            }
+        });
+    }
+
+    // Xóa thông tin sinh viên
+    function clearStudentInfo() {
+        const form = document.querySelector('.tablelist-form');
+        const inputs = form.querySelectorAll('input');
+        const image = document.getElementById('image-field');
+        inputs.forEach(input => {
+            input.value = '';
+        });
+        image.style.display = "none";
+        image.src = ''
+
+    }
+</script>
+{% endblock %}

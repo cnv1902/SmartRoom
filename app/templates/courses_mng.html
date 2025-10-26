@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-content">
+    <div class="container-fluid">
+        <!-- start page title -->
+        <div class="row">
+            <div class="col-12">
+                <div class="page-title-box d-sm-flex align-items-center justify-content-between bg-galaxy-transparent">
+                    <h4 class="mb-sm-0">Danh sách <span id="studentCount">{{ courses|length }}</span> học phần</h4>
+
+                    <div class="page-title-right">
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="javascript: void(0);">Bảng</a></li>
+                            <li class="breadcrumb-item active">Danh sách học phần</li>
+                        </ol>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- end page title -->
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">Thêm, Sửa và Xóa</h4>
+                    </div><!-- end card header -->
+
+                    <div class="card-body">
+                        <div class="listjs-table" id="customerList">
+                            <div class="row g-4 mb-3">
+                                <div class="col-sm-auto">
+                                    <div>
+                                        <button type="button" class="btn btn-success add-btn" data-bs-toggle="modal"
+                                            id="create-btn" data-bs-target="#showModal"><i
+                                                class="ri-add-line align-bottom me-1"></i> Thêm</button>
+                                        <input type="file" id="fileInput" accept=".xlsx, .csv" style="display: none;">
+                                        <button type="button" class="btn btn-success"
+                                            onclick="document.getElementById('fileInput').click();">
+                                            <i class="ri-upload-2-line align-bottom me-1"></i> Nhập File
+                                        </button>
+                                        <input type="file" id="fileInputregister" accept=".xlsx, .csv"
+                                            style="display: none;">
+                                        <button type="button" class="btn btn-success"
+                                            onclick="document.getElementById('fileInputregister').click();">
+                                            <i class="ri-upload-2-line align-bottom me-1"></i>File đăng ký học phần
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-sm">
+                                    <div class="d-flex justify-content-sm-end">
+                                        <div class="search-box ms-2">
+                                            <input type="text" class="form-control search" placeholder="Tìm kiếm...">
+                                            <i class="ri-search-line search-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive table-card mt-3 mb-1">
+                                {% if courses %}
+                                <table class="table align-middle table-nowrap" id="customerTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th scope="col" style="width: 50px;">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="checkAll"
+                                                        value="option">
+                                                </div>
+                                            </th>
+                                            <th class="sort" data-sort="customer_name">Học phần</th>
+                                            <th class="sort" data-sort="text">Số tín chỉ</th>
+                                            <th class="sort" data-sort="text">Hình thức thi</th>
+                                            <th class="sort" data-sort="action">Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="studentList" class="list form-check-all">
+                                        {% for course in courses %}
+                                        <tr>
+                                            <th scope="row">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="chk_child"
+                                                        value="{{ course.course_id }}">
+                                                </div>
+                                            </th>
+                                            <td class="id" style="display:none;"><a href="javascript:void(0);"
+                                                    class="fw-medium link-primary">#{{ course.course_id }}</a></td>
+                                            <td class="customer_name">{{ course.course_name }}</td>
+                                            <td class="text">{{ course.number_of_credits }}</td>
+                                            {% if course.exam_type == 1 %}
+                                            <td class="text">Trắc nghiệm</td>
+                                            {% else %}
+                                            <td class="text">Tự luận</td>
+                                            {% endif %}
+                                            <td>
+                                                <div class="d-flex gap-2">
+                                                    <div class="edit">
+                                                        <button class="btn btn-sm btn-success edit-item-btn"
+                                                            data-bs-toggle="modal" data-bs-target="#showModal"
+                                                            data-id="{{ course.course_id }}"
+                                                            data-name="{{ course.course_name }}"
+                                                            data-number_of_credits="{{course.number_of_credits}}">
+                                                            Sửa
+                                                        </button>
+                                                    </div>
+                                                    <div class="remove">
+                                                        <button class="btn btn-sm btn-danger remove-item-btn"
+                                                            data-bs-toggle="modal" data-bs-target="#deleteRecordModal"
+                                                            data-id="{{ course.course_id }}">
+                                                            Xóa
+                                                        </button>
+                                                    </div>
+                                                    <div class="edit">
+                                                        <button class="btn btn-sm btn-success edit-item-btn"
+                                                            id="showStudent" data-id="{{ course.course_id }}"
+                                                            data-name="{{course.course_name}}">
+                                                            Xem danh sách lớp học phần
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                                {% endif %}
+                                <div class="noresult" style="display: none">
+                                    <div class="text-center">
+                                        <lord-icon src="https://cdn.lordicon.com/msoeawqm.json" trigger="loop"
+                                            colors="primary:#121331,secondary:#08a88a"
+                                            style="width:75px;height:75px"></lord-icon>
+                                        <h5 class="mt-2">Không tìm thấy kết quả</h5>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <div class="pagination-wrap hstack gap-2">
+                                    <a class="page-item pagination-prev disabled" href="javascript:void(0);">
+                                        Trước
+                                    </a>
+                                    <ul class="pagination listjs-pagination mb-0"></ul>
+                                    <a class="page-item pagination-next" href="javascript:void(0);">
+                                        Tiếp theo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- end card -->
+                </div>
+                <!-- end col -->
+            </div>
+            <!-- end col -->
+        </div>
+        <!-- end row -->
+        <div class="modal fade zoomIn" id="deleteRecordModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                            id="btn-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mt-2 text-center">
+                            <lord-icon src="https://cdn.lordicon.com/gsqxdxog.json" trigger="loop"
+                                colors="primary:#f7b84b,secondary:#f06548" style="width:100px;height:100px"></lord-icon>
+                            <div class="mt-4 pt-2 fs-15 mx-4 mx-sm-5">
+                                <h4>Bạn có chắc ?</h4>
+                                <p class="text-muted mx-4 mb-0">Bạn có chắc là bạn muốn xóa bản ghi này không ?</p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 justify-content-center mt-4 mb-2">
+                            <button type="button" class="btn w-sm btn-light" data-bs-dismiss="modal">Đóng</button>
+                            <button type="button" class="btn w-sm btn-danger " id="delete-record">Xóa!</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- container-fluid -->
+</div>
+
+<!-- Modal hiển thị danh sách sinh viên -->
+<div class="modal fade" id="studentListModal" tabindex="-1" aria-labelledby="studentListModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="studentListModalLabel">Danh sách sinh viên đăng ký</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Mã sinh viên</th>
+                                <th>Họ và tên</th>
+                                <th>Ngày sinh</th>
+                                <th>Giới tính</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateStudentInfo(studentData) {
+        for (let field in studentData) {
+            let element = document.getElementById(field);
+            if (element) {
+                element.textContent = studentData[field];
+            }
+        }
+    }
+
+    fileInput.addEventListener("change", function (event) {
+        let file = event.target.files[0];
+        if (file) {
+            let reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById("previewImage").src = e.target.result;
+                document.getElementById("imagePreview").style.display = "block";
+                capturedImageBlob = file;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    document.querySelectorAll(".edit-item-btn").forEach(button => {
+        button.addEventListener("click", function (event) {
+            let courseId = event.target.dataset.id; // Lấy course_id từ data-id
+            let formData = new FormData();
+            formData.append("course_id", courseId);
+
+            fetch('/select_student_register', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    console.log("Danh sách sinh viên:", data);
+                    let studentTableBody = document.getElementById("studentTableBody");
+                    studentTableBody.innerHTML = ""; // Xóa danh sách cũ
+
+                    if (data.length === 0) {
+                        studentTableBody.innerHTML = "<tr><td colspan='4' class='text-center'>Không có sinh viên nào</td></tr>";
+                    } else {
+                        data.forEach(student => {
+                            let row = `
+                        <tr>
+                            <td>${student.student_code}</td>
+                            <td>${student.full_name}</td>
+                            <td>${student.date_of_birth}</td>
+                            <td>${student.gender === "M" ? "Nam" : "Nữ"}</td>
+                        </tr>
+                    `;
+                            studentTableBody.innerHTML += row;
+                        });
+                    }
+
+                    // Hiển thị modal
+                    let studentModal = new bootstrap.Modal(document.getElementById("studentListModal"));
+                    studentModal.show();
+                })
+                .catch(error => {
+                    console.error("Lỗi:", error);
+                    Swal.fire({
+                        title: 'Lỗi!',
+                        text: 'Có lỗi xảy ra khi lấy danh sách sinh viên.',
+                        icon: 'error',
+                        confirmButtonText: 'OK'
+                    });
+                });
+        });
+    });
+
+
+    document.getElementById('fileInput').addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('file', file);
+        fetch('/add_course_file', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+            .then(response => response.json())  // Đọc phản hồi JSON
+            .then(data => {
+                if (data.success) {
+                    window.location.href = "/courses_mng";  // Reload trang bằng JavaScript
+                } else {
+                    Swal.fire("Lỗi!", data.message, "error");
+                }
+            })
+            .catch(error => {
+                Swal.fire("Lỗi!", "Không thể tải file lên!", "error");
+            });
+    });
+
+    document.getElementById('fileInputregister').addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('file', file);
+
+        fetch('/register_study_file', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+            .then(response => response.json())  // Đọc phản hồi JSON
+            .then(data => {
+                if (data.success) {
+                    window.location.href = "/courses_mng";  // Reload trang bằng JavaScript
+                } else {
+                    Swal.fire("Lỗi!", data.message, "error");
+                }
+            })
+            .catch(error => {
+                Swal.fire("Lỗi!", "Không thể tải file lên!", "error");
+            });
+    });
+
+    document.getElementById("add-btn").addEventListener("click", function (event) {
+        event.preventDefault();
+        document.getElementById("add-student-form").submit();
+    });
+</script>
+{% endblock %}

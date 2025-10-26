@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-content">
+    <div class="container-fluid">
+        <!-- start page title -->
+        <div class="row">
+            <div class="col-12">
+                <div class="page-title-box d-sm-flex align-items-center justify-content-between bg-galaxy-transparent">
+                    <h4 class="mb-sm-0">Quản lý lịch thi</h4>
+                    <div class="page-title-right">
+                        <ol class="breadcrumb m-0">
+                            <li class="breadcrumb-item"><a href="javascript: void(0);">Quản lý</a></li>
+                            <li class="breadcrumb-item active">Lịch thi</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- end page title -->
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title mb-0">Danh sách lịch thi</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Tab ngày thi -->
+                        <ul class="nav nav-tabs nav-tabs-custom nav-justified bg-light" role="tablist" id="dateTabs">
+                            <!-- Tabs ngày sẽ được thêm động -->
+                        </ul>
+
+                        <div class="tab-content p-4" id="dateTabContent">
+                            <!-- Nội dung tab ngày sẽ được thêm động -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-tabs-custom {
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .nav-tabs-custom .nav-link {
+        border: none;
+        color: #6c757d;
+        padding: 1rem 1.5rem;
+        font-weight: 500;
+        position: relative;
+    }
+
+    .nav-tabs-custom .nav-link.active {
+        color: #556ee6;
+    }
+
+    .nav-tabs-custom .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: #556ee6;
+    }
+
+    .shift-tabs {
+        background: #fff;
+        padding: 0.5rem 0.5rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .shift-tabs .nav-link {
+        color: #6c757d;
+        border: none;
+        padding: 0.75rem 1.25rem;
+        font-weight: 500;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .shift-tabs .nav-link:hover {
+        color: #2c3e50;
+    }
+
+    .shift-tabs .nav-link.active {
+        color: #2c3e50;
+        background: transparent;
+        font-weight: 600;
+    }
+
+    .shift-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(45deg, #3498db, #2ecc71);
+        border-radius: 2px;
+    }
+
+    .room-tabs {
+        background: #fff;
+        padding: 0.5rem 0.5rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .room-tabs .nav-link {
+        color: #6c757d;
+        border: none;
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .room-tabs .nav-link:hover {
+        color: #2c3e50;
+    }
+
+    .room-tabs .nav-link.active {
+        color: #2c3e50;
+        background: transparent;
+        font-weight: 600;
+    }
+
+    .room-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(45deg, #2ecc71, #f1c40f);
+        border-radius: 2px;
+    }
+
+    .table {
+        margin-bottom: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .table thead th {
+        background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+        color: #2c3e50;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+        padding: 1rem;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .status-badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+    }
+
+    .status-badge.pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .status-badge.completed {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .shift-badge {
+        background-color: #e3f2fd;
+        color: #0d47a1;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        margin-right: 0.5rem;
+    }
+
+    .room-badge {
+        background-color: #f3e5f5;
+        color: #4a148c;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Lấy dữ liệu lịch thi
+        fetch('/get_exam_schedules')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateExamScheduleUI(data.data);
+                } else {
+                    console.error('Error fetching exam schedules:', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+    });
+
+    function updateExamScheduleUI(data) {
+        const dateTabs = document.getElementById('dateTabs');
+        const dateTabContent = document.getElementById('dateTabContent');
+        
+        // Xóa nội dung cũ
+        dateTabs.innerHTML = '';
+        dateTabContent.innerHTML = '';
+        
+        // Nhóm dữ liệu theo ngày thi
+        const scheduleByDate = {};
+        data.forEach(schedule => {
+            const date = schedule.exam_day;
+            if (!scheduleByDate[date]) {
+                scheduleByDate[date] = {};
+            }
+            if (!scheduleByDate[date][schedule.shift_name]) {
+                scheduleByDate[date][schedule.shift_name] = {};
+            }
+            if (!scheduleByDate[date][schedule.shift_name][schedule.room_name]) {
+                scheduleByDate[date][schedule.shift_name][schedule.room_name] = [];
+            }
+            scheduleByDate[date][schedule.shift_name][schedule.room_name].push(schedule);
+        });
+        
+        // Tạo tabs cho từng ngày thi
+        Object.keys(scheduleByDate).forEach((date, dateIndex) => {
+            // Tab header ngày thi
+            const dateTab = document.createElement('li');
+            dateTab.className = 'nav-item';
+            dateTab.innerHTML = `
+                <a class="nav-link ${dateIndex === 0 ? 'active' : ''}" 
+                   data-bs-toggle="tab" 
+                   href="#date-${dateIndex}" 
+                   role="tab">
+                   Ngày ${date}
+                </a>
+            `;
+            dateTabs.appendChild(dateTab);
+            
+            // Nội dung tab ngày thi
+            const dateTabPane = document.createElement('div');
+            dateTabPane.className = `tab-pane fade ${dateIndex === 0 ? 'show active' : ''}`;
+            dateTabPane.id = `date-${dateIndex}`;
+            dateTabPane.setAttribute('role', 'tabpanel');
+            
+            // Tabs ca thi
+            const shiftTabs = document.createElement('ul');
+            shiftTabs.className = 'nav nav-tabs shift-tabs nav-justified mt-3';
+            
+            const shiftContent = document.createElement('div');
+            shiftContent.className = 'tab-content p-3';
+            
+            // Tạo tabs cho từng ca thi
+            Object.keys(scheduleByDate[date]).forEach((shiftName, shiftIndex) => {
+                // Tab header ca thi
+                const shiftTab = document.createElement('li');
+                shiftTab.className = 'nav-item';
+                shiftTab.innerHTML = `
+                    <a class="nav-link ${shiftIndex === 0 ? 'active' : ''}" 
+                       data-bs-toggle="tab" 
+                       href="#shift-${dateIndex}-${shiftIndex}" 
+                       role="tab">${shiftName}
+                    </a>
+                `;
+                shiftTabs.appendChild(shiftTab);
+                
+                // Nội dung ca thi
+                const shiftPane = document.createElement('div');
+                shiftPane.className = `tab-pane fade ${shiftIndex === 0 ? 'show active' : ''}`;
+                shiftPane.id = `shift-${dateIndex}-${shiftIndex}`;
+                shiftPane.setAttribute('role', 'tabpanel');
+                
+                // Tabs phòng thi
+                const roomTabs = document.createElement('ul');
+                roomTabs.className = 'nav nav-tabs room-tabs nav-justified mt-3';
+                
+                const roomContent = document.createElement('div');
+                roomContent.className = 'tab-content p-3';
+                
+                // Tạo tabs cho từng phòng thi
+                Object.keys(scheduleByDate[date][shiftName]).forEach((roomName, roomIndex) => {
+                    // Tab header phòng thi
+                    const roomTab = document.createElement('li');
+                    roomTab.className = 'nav-item';
+                    roomTab.innerHTML = `
+                        <a class="nav-link ${roomIndex === 0 ? 'active' : ''}" 
+                           data-bs-toggle="tab" 
+                           href="#room-${dateIndex}-${shiftIndex}-${roomIndex}" 
+                           role="tab">
+                           Phòng ${roomName}
+                        </a>
+                    `;
+                    roomTabs.appendChild(roomTab);
+                    
+                    // Nội dung phòng thi
+                    const roomPane = document.createElement('div');
+                    roomPane.className = `tab-pane fade ${roomIndex === 0 ? 'show active' : ''}`;
+                    roomPane.id = `room-${dateIndex}-${shiftIndex}-${roomIndex}`;
+                    roomPane.setAttribute('role', 'tabpanel');
+                    
+                    // Tạo bảng cho phòng thi
+                    const table = document.createElement('table');
+                    table.className = 'table table-bordered table-hover';
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Mã SV</th>
+                                <th>Họ tên</th>
+                                <th>Môn thi</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${scheduleByDate[date][shiftName][roomName].map((schedule, index) => `
+                                <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${schedule.student_code}</td>
+                                    <td>${schedule.student_name}</td>
+                                    <td>${schedule.course_name}</td>
+                                    <td>
+                                        <span class="status-badge ${schedule.status ? 'completed' : 'pending'}">
+                                            ${schedule.status ? 'Đã thi' : 'Chưa thi'}
+                                        </span>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    `;
+                    
+                    roomPane.appendChild(table);
+                    roomContent.appendChild(roomPane);
+                });
+                
+                shiftPane.appendChild(roomTabs);
+                shiftPane.appendChild(roomContent);
+                shiftContent.appendChild(shiftPane);
+            });
+            
+            dateTabPane.appendChild(shiftTabs);
+            dateTabPane.appendChild(shiftContent);
+            dateTabContent.appendChild(dateTabPane);
+        });
+        
+        // Khởi tạo lại các tab của Bootstrap
+        const tabTriggers = [].slice.call(document.querySelectorAll('[data-bs-toggle="tab"]'));
+        tabTriggers.forEach(tabTriggerEl => {
+            new bootstrap.Tab(tabTriggerEl);
+        });
+    }
+</script>
+{% endblock %} 
